@@ -1,0 +1,14 @@
+{
+    "mcp.apps.enabled": true,
+    "chat.tools.terminal.autoApprove": {
+        "npx tsc": true
+    },
+    "chat.mcp.serverSampling": {
+        "gaimer/.vscode/mcp.json: tic-tac-toe": {
+            "allowedModels": [
+                "copilot/auto",
+                "copilot/gpt-4o"
+            ]
+        }
+    }
+}

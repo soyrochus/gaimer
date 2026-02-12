@@ -1,0 +1,11 @@
+{
+	"servers": {
+		"tic-tac-toe": {
+			"type": "stdio",
+			"command": "npx",
+			"args": ["tsx", "server.ts"],
+			"cwd": "/Users/ivanderk/src/gaimer"
+		}
+	},
+	"inputs": []
+}

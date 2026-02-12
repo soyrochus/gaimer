@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaimer - Tic-Tac-Toe</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif);
+            background-color: var(--color-background-secondary, #f5f5f5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: var(--color-background-primary, white);
+            border-radius: var(--border-radius-lg, 12px);
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-text-primary, #333);
+            margin-bottom: 24px;
+            font-size: var(--font-heading-lg-size, 24px);
+            font-weight: var(--font-weight-semibold, 600);
+        }
+
+        .status {
+            text-align: center;
+            font-size: var(--font-text-lg-size, 18px);
+            font-weight: var(--font-weight-semibold, 600);
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: var(--border-radius-md, 8px);
+            background-color: var(--color-background-tertiary, #f8f9fa);
+            border: 1px solid var(--color-border-primary, #e9ecef);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status.playing {
+            color: #007bff;
+            background-color: #e3f2fd;
+            border-color: #bbdefb;
+        }
+
+        .status.human-won {
+            color: #28a745;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .status.ai-won {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .status.draw {
+            color: var(--color-text-secondary, #6c757d);
+            background-color: #e2e3e5;
+            border-color: #d6d8db;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            aspect-ratio: 1;
+        }
+
+        .cell {
+            background-color: var(--color-background-primary, white);
+            border: 2px solid var(--color-border-primary, #dee2e6);
+            border-radius: var(--border-radius-md, 8px);
+            font-size: 48px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .cell:hover:not(:disabled) {
+            background-color: var(--color-background-tertiary, #f8f9fa);
+            transform: scale(0.98);
+        }
+
+        .cell:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .cell.winning {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+
+        .cell.x {
+            color: #007bff;
+        }
+
+        .cell.o {
+            color: #dc3545;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        button.reset-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius-md, 8px);
+            background-color: #007bff;
+            color: white;
+            font-size: var(--font-text-md-size, 16px);
+            font-weight: var(--font-weight-semibold, 600);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button.reset-btn:hover {
+            background-color: #0056b3;
+        }
+
+        button.reset-btn:active {
+            transform: translateY(1px);
+        }
+
+        button.reset-btn:disabled {
+            background-color: var(--color-text-secondary, #6c757d);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error {
+            color: #dc3545;
+            text-align: center;
+            margin: 8px 0;
+            font-size: var(--font-text-sm-size, 14px);
+            padding: 8px;
+            background-color: #f8d7da;
+            border-radius: var(--border-radius-sm, 4px);
+        }
+
+        .debug {
+            margin-top: 12px;
+            font-size: var(--font-text-sm-size, 12px);
+            color: var(--color-text-secondary, #6c757d);
+            text-align: center;
+            word-break: break-all;
+            padding: 6px;
+            background-color: var(--color-background-tertiary, #f8f9fa);
+            border-radius: var(--border-radius-sm, 4px);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 Tic-Tac-Toe</h1>
+        <div id="status" class="status">Loading...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="board" class="board"></div>
+        <div class="controls">
+            <button class="reset-btn" id="resetBtn" onclick="resetGame()">New Game</button>
+        </div>
+        <div id="debug" class="debug" style="display: none;"></div>
+    </div>
+
+    <script type="module">
+        import { App, applyDocumentTheme, applyHostStyleVariables, applyHostFonts } from '@modelcontextprotocol/ext-apps';
+
+        // ── Local UI state ──────────────────────────────────────────
+        // States: idle | ready | busy | over | error
+        let uiState = 'idle';
+        let gameState = null;   // server-returned GameState
+        let aiInfo = null;      // { usedSampling, sampledMove, rawModelOutput }
+
+        // ── MCP App init ────────────────────────────────────────────
+        const app = new App({ name: 'gaimer', version: '0.1.0' });
+
+        app.onhostcontextchanged = (ctx) => {
+            if (ctx.theme) applyDocumentTheme(ctx.theme);
+            if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+            if (ctx.styles?.css?.fonts) applyHostFonts(ctx.styles.css.fonts);
+            if (ctx.safeAreaInsets) {
+                const { top, right, bottom, left } = ctx.safeAreaInsets;
+                document.body.style.padding = `${top}px ${right}px ${bottom}px ${left}px`;
+            }
+        };
+
+        app.onteardown = async () => ({});
+
+        await app.connect();
+
+        // ── UI state transitions ────────────────────────────────────
+        function transition(next) {
+            uiState = next;
+            const container = document.querySelector('.game-container');
+            container.classList.toggle('loading', next === 'busy');
+            render();
+        }
+
+        // ── New game ────────────────────────────────────────────────
+        async function startNewGame() {
+            transition('busy');
+            clearError();
+            try {
+                const result = await app.callServerTool({
+                    name: 'newGame',
+                    arguments: {}
+                });
+                applyResult(result);
+            } catch (err) {
+                showError('Failed to start game: ' + err.message);
+                transition('error');
+            }
+        }
+
+        // ── User move ───────────────────────────────────────────────
+        async function makeMove(index) {
+            if (uiState !== 'ready') return;
+            if (!gameState) return;
+            if (gameState.board[index] !== null) return;
+
+            transition('busy');
+            clearError();
+            try {
+                const result = await app.callServerTool({
+                    name: 'userMove',
+                    arguments: { gameId: gameState.gameId, index }
+                });
+                applyResult(result);
+            } catch (err) {
+                showError('Move failed: ' + err.message);
+                transition('error');
+            }
+        }
+
+        // ── Apply server result ─────────────────────────────────────
+        function applyResult(result) {
+            if (!result.structuredContent) {
+                showError('No data returned from server.');
+                transition('error');
+                return;
+            }
+            const data = result.structuredContent;
+            gameState = data.state;
+            aiInfo = data.ai || null;
+
+            // Check for errors in state
+            if (gameState.errors && gameState.errors.length > 0) {
+                showError(gameState.errors[0].message);
+                transition('error');
+                return;
+            }
+
+            if (gameState.status !== 'IN_PROGRESS') {
+                transition('over');
+            } else {
+                transition('ready');
+            }
+        }
+
+        // ── Rendering ───────────────────────────────────────────────
+        function render() {
+            renderStatus();
+            renderBoard();
+            renderDebug();
+        }
+
+        function renderStatus() {
+            const el = document.getElementById('status');
+            if (!gameState) {
+                el.textContent = 'Loading...';
+                el.className = 'status';
+                return;
+            }
+
+            switch (gameState.status) {
+                case 'IN_PROGRESS':
+                    el.className = 'status playing';
+                    el.textContent = uiState === 'busy' ? 'AI is thinking...' : 'Your turn (X)';
+                    break;
+                case 'X_WON':
+                    el.className = 'status human-won';
+                    el.textContent = '🎉 You won!';
+                    break;
+                case 'O_WON':
+                    el.className = 'status ai-won';
+                    el.textContent = '🤖 AI won!';
+                    break;
+                case 'DRAW':
+                    el.className = 'status draw';
+                    el.textContent = '🤝 It\'s a draw!';
+                    break;
+                default:
+                    el.className = 'status';
+                    el.textContent = gameState.message || 'Unknown state';
+            }
+        }
+
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            if (!gameState) { boardEl.innerHTML = ''; return; }
+
+            boardEl.innerHTML = '';
+            const canClick = uiState === 'ready';
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('button');
+                cell.className = 'cell';
+                const value = gameState.board[i];
+
+                if (value === 'X') {
+                    cell.textContent = 'X';
+                    cell.classList.add('x');
+                    cell.disabled = true;
+                } else if (value === 'O') {
+                    cell.textContent = 'O';
+                    cell.classList.add('o');
+                    cell.disabled = true;
+                } else {
+                    cell.textContent = '';
+                    cell.disabled = !canClick;
+                    cell.onclick = () => makeMove(i);
+                }
+
+                if (gameState.winningLine && gameState.winningLine.includes(i)) {
+                    cell.classList.add('winning');
+                }
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function renderDebug() {
+            const el = document.getElementById('debug');
+            if (!el) return;
+            if (!aiInfo || !aiInfo.usedSampling) {
+                el.style.display = 'none';
+                return;
+            }
+            el.style.display = 'block';
+            const details = [];
+            if (aiInfo.sampledMove !== undefined) details.push(`Move: ${aiInfo.sampledMove}`);
+            if (aiInfo.rawModelOutput) details.push(`Raw: ${aiInfo.rawModelOutput}`);
+            el.textContent = details.join(' | ');
+        }
+
+        // ── Error handling ──────────────────────────────────────────
+        function showError(message) {
+            const el = document.getElementById('error');
+            el.textContent = message;
+            el.style.display = 'block';
+        }
+
+        function clearError() {
+            const el = document.getElementById('error');
+            el.style.display = 'none';
+        }
+
+        // ── Wire up reset button ────────────────────────────────────
+        window.resetGame = () => startNewGame();
+
+        // ── Boot ────────────────────────────────────────────────────
+        startNewGame();
+    </script>
+</body>
+</html>

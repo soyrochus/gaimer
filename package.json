@@ -1,0 +1,24 @@
+{
+  "name": "gaimer",
+  "version": "0.1.0",
+  "description": "MCP Apps-based interactive game server with UI, starting with Tic-Tac-Toe",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "serve": "tsx server.ts",
+    "dev": "concurrently \"vite build --watch\" \"tsx watch server.ts\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "concurrently": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vite-plugin-singlefile": "latest"
+  }
+}
